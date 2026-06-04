@@ -238,26 +238,28 @@ function LogoCorner({ onLongPress }) {
 
 function BrandHeader({ title, sub }) {
   return (
-    <div className="brand">
-      <div className="brand-logo"><LogoMark /></div>
-      <div className="brand-name"><span className="brand-name-forma">FORMA</span> <span className="brand-name-interim">INTERIM</span></div>
-      <h1 className="brand-title">{title}</h1>
-      <p className="brand-sub">{sub}</p>
+    <div className="brand-hero">
+      <div className="brand-mark"><img src="forma-mark.png" alt="" /></div>
+      <div className="brand-name"><span className="b">FORMA</span> <span className="o">INTERIM</span></div>
+      <h1 className="app-title">{title}</h1>
+      <p className="app-lede">{sub}</p>
     </div>
   );
 }
+
+const LANG_CODES = { fr: "FR", pt: "PT", ar: "DZ" };
 
 function LangScreen({ onPick }) {
   const I18N = window.I18N;
   return (
     <div className="screen">
       <BrandHeader title="Test de Sécurité" sub="Choisis ta langue · Escolhe a tua língua · اختر لغتك" />
-      <div className="card">
+      <div className="card lang-card">
         <div className="lang-list">
           {Object.values(I18N).map(l => (
-            <button key={l.code} className="lang-btn" onClick={() => onPick(l.code)}>
-              <span className="lang-flag">{l.flag}</span>
-              <span className="lang-name">{l.name}</span>
+            <button key={l.code} className="lang-row" onClick={() => onPick(l.code)}>
+              <span className="lang-code">{LANG_CODES[l.code] || l.code.toUpperCase()}</span>
+              <span className="lang-name" style={l.code === "ar" ? { fontFamily: "'Noto Sans Arabic', sans-serif" } : undefined}>{l.name}</span>
               <span className="lang-arrow">→</span>
             </button>
           ))}
@@ -364,7 +366,7 @@ function QuestionScreen({ t, lang, q, idx, total, selection, toggleOpt, onValida
           ) : (
             <div dangerouslySetInnerHTML={{ __html: illusHtml }} />
           )}
-          <div className="q-category">{q.category}</div>
+          <div className="q-num">{q.category}</div>
           <button className="audio-btn" onClick={playAudio} aria-label="audio">
             <SpeakerIcon />
           </button>
@@ -386,15 +388,13 @@ function QuestionScreen({ t, lang, q, idx, total, selection, toggleOpt, onValida
           </div>
         )}
 
-        <div className="options">
+        <div className="q-choices">
           {q[lang].options.map((opt, i) => {
             const sel = selection.includes(i);
             return (
-              <button key={i} className={`option ${sel ? "selected" : ""}`} onClick={() => toggleOpt(i, isMulti)}>
-                <span className={`option-check ${isMulti ? "" : "round"}`}>
-                  <span className="option-check-inner">✓</span>
-                </span>
-                <span className="option-text">{opt}</span>
+              <button key={i} className={`q-choice ${sel ? "selected" : ""}`} onClick={() => toggleOpt(i, isMulti)}>
+                <span className="q-letter">{isMulti ? (sel ? "✓" : String.fromCharCode(65 + i)) : String.fromCharCode(65 + i)}</span>
+                <span className="q-choice-text">{opt}</span>
               </button>
             );
           })}
@@ -525,58 +525,48 @@ function SignatureScreen({ t, firstName, lastName, onSubmit, sendStatus }) {
 
 function ResultScreen({ t, results, firstName, lastName, startTime, endTime, sendStatus, onDetail, onPrint }) {
   const { score } = results;
-  const ok = score >= THRESHOLD;
   const total = (window.QUESTIONS && window.QUESTIONS.length) || 25;
-  const circ = 2 * Math.PI * 80;
-  const offset = circ - (score / total) * circ;
+  const ok = score >= THRESHOLD;
+  const pct = Math.round((score / total) * 100);
+  const wrong = total - score;
   return (
     <div className="screen">
-      <BrandHeader title={t.result} sub={t.threshold.replace("{n}", THRESHOLD)} />
-      <div className="card" style={{ textAlign: "center" }}>
-        <div className={`result-stamp ${ok ? "result-ok" : "result-ko"}`}>
-          {ok ? "✓" : "✕"} {ok ? t.validated : t.refused}
+      <div className="hero-result">
+        <div className="label">{t.result}</div>
+        <div className="score-big">{score}<span className="denom">/{total}</span></div>
+        <div className={`badge ${ok ? "" : "ko"}`}>
+          {ok ? "✓ " + t.validated : "✕ " + t.refused} · {pct}%
         </div>
+      </div>
 
-        <div className="score-ring">
-          <svg viewBox="0 0 180 180">
-            <defs>
-              <linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor={ok ? "#22B573" : "#E85D5D"}/>
-                <stop offset="1" stopColor={ok ? "#1AAEEE" : "#F5B400"}/>
-              </linearGradient>
-            </defs>
-            <circle cx="90" cy="90" r="80" className="track"/>
-            <circle cx="90" cy="90" r="80" className="fill"
-              strokeDasharray={circ} strokeDashoffset={offset}/>
-          </svg>
-          <div className="score-center">
-            <div className="score-num">{score}<small>/{total}</small></div>
-            <div className="score-pct">{Math.round(score/total*100)}%</div>
-          </div>
+      <div className="kpi-grid">
+        <div className="kpi-card kpi-green">
+          <div className="kpi-label">{t.right}</div>
+          <div className="kpi-value">{score}</div>
         </div>
+        <div className="kpi-card kpi-red">
+          <div className="kpi-label">{t.wrong}</div>
+          <div className="kpi-value">{wrong}</div>
+        </div>
+      </div>
 
+      <div className="card">
         <p className="result-msg">{ok ? t.validatedMsg : t.refusedMsg}</p>
-
         <div className="candidate-info">
           <small>{t.candidate}</small>
           <strong>{lastName.toUpperCase()} {firstName}</strong>
-          <div style={{fontSize: 12, color: "var(--text-muted)", marginTop: 4}}>
-            {fmtDate(endTime || startTime)}
-          </div>
+          <div className="candidate-date">{fmtDate(endTime || startTime)}</div>
         </div>
-
         <div className={`send-status send-${sendStatus}`}>
           {sendStatus === "ok" && <>✓ {t.sentOk}</>}
           {sendStatus === "err" && <>⚠ {t.sentErr}</>}
           {sendStatus === "sending" && <>⏳ {t.sending}</>}
         </div>
+      </div>
 
-        <div className="result-actions">
-          <button className="btn btn-accent" onClick={onDetail}>
-            {t.seeDetail} <ArrowIcon />
-          </button>
-          <button className="btn btn-ghost" onClick={onPrint}>⎙ {t.print}</button>
-        </div>
+      <div className="result-actions">
+        <button className="btn btn-accent" onClick={onPrint}><span>⎙ {t.print}</span></button>
+        <button className="btn btn-ghost" onClick={onDetail}><span>{t.seeDetail} →</span></button>
       </div>
     </div>
   );
