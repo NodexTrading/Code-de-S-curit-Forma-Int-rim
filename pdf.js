@@ -1,6 +1,6 @@
-// Certificat Forma Intérim — design V2 (clean, sans template image)
+// Justificatif de résultat Forma Intérim — design V2
 window.buildResultPdf = async function(payload) {
-  const { jsPDF } = window.jspdf;
+  const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
 
   const pageW = 210;
@@ -56,26 +56,26 @@ window.buildResultPdf = async function(payload) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(...MUTED);
-  doc.text("Formation · Prévention · Intérim BTP", 42, 25);
+  doc.text("Prévention · Questionnaire · Intérim BTP", 42, 25);
 
   // ========= TITRE =========
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(26);
+  doc.setFontSize(24);
   doc.setTextColor(...NAVY);
-  doc.text("ATTESTATION DE SÉCURITÉ", pageW / 2, 56, { align: "center" });
+  doc.text("JUSTIFICATIF DE RÉSULTAT", pageW / 2, 56, { align: "center" });
 
   // Sous-titre
   doc.setFont("helvetica", "normal");
   doc.setFontSize(12);
   doc.setTextColor(...MUTED);
-  doc.text("Prévention Sécurité — Gros Œuvre · Bâtiment", pageW / 2, 64, { align: "center" });
+  doc.text("Questionnaire de prévention — Gros Œuvre · Bâtiment", pageW / 2, 64, { align: "center" });
 
   // Trait sous le titre
   doc.setDrawColor(...ORANGE);
   doc.setLineWidth(0.8);
   doc.line(pageW / 2 - 20, 69, pageW / 2 + 20, 69);
 
-  // ========= DÉLIVRÉE À =========
+  // ========= CANDIDAT =========
   const c = payload.candidate || {};
   const firstName = c.firstName || "-";
   const lastName  = (c.lastName || "-").toUpperCase();
@@ -84,19 +84,19 @@ window.buildResultPdf = async function(payload) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
   doc.setTextColor(...MUTED);
-  doc.text("DÉLIVRÉE À", pageW / 2, 84, { align: "center" });
+  doc.text("ÉTABLI POUR", pageW / 2, 84, { align: "center" });
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(24);
   doc.setTextColor(...INK);
   doc.text(fullName, pageW / 2, 96, { align: "center" });
 
-  // ========= TEXTE D'ATTESTATION =========
+  // ========= OBJET DU JUSTIFICATIF =========
   doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
   doc.setTextColor(...INK);
-  const ligne1 = "Pour avoir suivi et complété le questionnaire de prévention sécurité";
-  const ligne2 = "dans le secteur Gros Œuvre — Bâtiment, selon les exigences de Forma Intérim.";
+  const ligne1 = "Ce document constate l'achèvement du questionnaire interne de prévention";
+  const ligne2 = "Gros Œuvre — Bâtiment proposé par Forma 83 Interim.";
   doc.text(ligne1, pageW / 2, 111, { align: "center" });
   doc.text(ligne2, pageW / 2, 117, { align: "center" });
 
@@ -175,24 +175,34 @@ window.buildResultPdf = async function(payload) {
   doc.setTextColor(...INK);
   doc.text(durStr, 125, 211);
 
+  // Mention de portée
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(...MUTED);
+  const mention = doc.splitTextToSize(
+    "Ce justificatif interne ne remplace ni une formation réglementaire, ni une habilitation, ni l'accueil sécurité de l'entreprise utilisatrice.",
+    150
+  );
+  doc.text(mention, pageW / 2, 220, { align: "center" });
+
   // Séparateur
   doc.setDrawColor(...LINE);
   doc.setLineWidth(0.3);
-  doc.line(25, 222, pageW - 25, 222);
+  doc.line(25, 232, pageW - 25, 232);
 
   // ========= SIGNATURE =========
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
   doc.setTextColor(...MUTED);
-  doc.text("SIGNATURE DU CANDIDAT", 25, 232);
+  doc.text("SIGNATURE DU CANDIDAT", 25, 241);
 
   doc.setDrawColor(...LINE);
   doc.setLineWidth(0.4);
-  doc.roundedRect(25, 236, pageW - 50, 30, 2, 2, "S");
+  doc.roundedRect(25, 245, pageW - 50, 27, 2, 2, "S");
 
   if (payload.signature && payload.signature.startsWith("data:image")) {
     try {
-      doc.addImage(payload.signature, "PNG", 28, 238, pageW - 56, 26);
+      doc.addImage(payload.signature, "PNG", 28, 247, pageW - 56, 23);
     } catch (e) {}
   }
 
@@ -206,9 +216,16 @@ window.buildResultPdf = async function(payload) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.setTextColor(...WHITE);
-  doc.text("Forma Intérim · Attestation de prévention sécurité BTP", 14, pageH - 5);
+  doc.text("Forma Intérim · Justificatif de résultat du questionnaire BTP", 14, pageH - 5);
   doc.text(ref, pageW - 14, pageH - 5, { align: "right" });
 
-  const filename = `certificat-${(c.lastName || "x").toLowerCase()}-${(c.firstName || "").toLowerCase()}.pdf`;
+  const slug = `${c.lastName || "x"}-${c.firstName || ""}`
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  const filename = `justificatif-questionnaire-${slug || "candidat"}.pdf`;
   return { blob: doc.output("blob"), filename, ref };
 };

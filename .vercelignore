@@ -1,0 +1,22 @@
+node_modules
+dist
+.git
+.vercel
+.claude
+dbg
+uploads
+_upload_github
+mockups
+picto test*
+*.zip
+*.docx
+*.pdf
+preview*.png
+certificat-template.*
+debug-*.png
+test-*.html
+preview.html
+gen-preview*.js
+questionnaire.json
+GUIDE Google Sheets.md
+Code de S* BTP.html

@@ -1,6 +1,5 @@
-const { useState, useEffect, useRef } = React;
-
-const THRESHOLD = 18;
+import React, { useEffect, useRef, useState } from "react";
+import { evaluerQuestionnaire, SEUIL_REUSSITE } from "./scoring.js";
 
 const EXAMPLE_Q = {
   id: "example", type: "single", category: "EXEMPLE", icon: "school",
@@ -39,12 +38,6 @@ function speak(text, lang) {
 }
 function stopSpeak() { try { window.speechSynthesis?.cancel(); } catch (e) {} }
 
-function arraysEqual(a, b) {
-  if (a.length !== b.length) return false;
-  const sa = [...a].sort(), sb = [...b].sort();
-  return sa.every((v, i) => v === sb[i]);
-}
-
 function fmtDate(d) {
   if (!d) return "";
   const pad = n => String(n).padStart(2, "0");
@@ -57,6 +50,7 @@ function App() {
   const [lang, setLang] = useState("fr");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState({});
   const [selection, setSelection] = useState([]);
@@ -81,7 +75,7 @@ function App() {
   function pickLang(l) { setLang(l); setStage("identity"); }
 
   function submitIdentity() {
-    if (!firstName.trim() || !lastName.trim()) return;
+    if (!firstName.trim() || !lastName.trim() || !privacyAccepted) return;
     setStage("intro");
   }
 
@@ -117,16 +111,13 @@ function App() {
   }
 
   function compute(ans = answers) {
-    const details = questions.map(q => {
-      const given = ans[q.id] || [];
-      return { q, given, isRight: arraysEqual(given, q.correct) };
-    });
-    return { details, score: details.filter(d => d.isRight).length };
+    return evaluerQuestionnaire(questions, ans);
   }
 
   function hardReset() {
     stopSpeak();
     setStage("lang"); setFirstName(""); setLastName("");
+    setPrivacyAccepted(false);
     setCurrentIdx(0); setAnswers({}); setSelection([]);
     setStartTime(null); setEndTime(null);
     setSignatureData(null); setSendStatus("idle");
@@ -136,15 +127,16 @@ function App() {
   async function submitSignature(dataUrl) {
     setSignatureData(dataUrl);
     setSendStatus("sending");
-    const { details, score } = compute();
+    const { details, score, validated, eliminatoryFailures } = compute();
     const payload = {
       candidate: { firstName, lastName },
       language: lang,
       startedAt: startTime?.toISOString(),
       endedAt: endTime?.toISOString() || new Date().toISOString(),
       durationSec: startTime ? Math.round(((endTime||new Date()) - startTime)/1000) : null,
-      score, total: questions.length, threshold: THRESHOLD,
-      validated: score >= THRESHOLD,
+      score, total: questions.length, threshold: SEUIL_REUSSITE,
+      validated,
+      eliminatoryFailures,
       signature: dataUrl,
       answers: details.map(({ q, given, isRight }) => ({
         id: q.id,
@@ -159,7 +151,7 @@ function App() {
       }))
     };
 
-    // 1) Génération du certificat PDF
+    // 1) Génération du justificatif PDF
     let attachment = null;
     try {
       if (window.buildResultPdf) {
@@ -171,9 +163,11 @@ function App() {
       console.warn("PDF build failed", e);
     }
 
-    // 2) Envoi à Web3Forms avec le PDF en pièce jointe
+    // 2) Envoi au service sécurisé avec le PDF en pièce jointe
     try {
-      await window.sendResults(payload, attachment);
+      const testLocal = ["127.0.0.1", "localhost"].includes(window.location.hostname)
+        && new URLSearchParams(window.location.search).has("test-local");
+      if (!testLocal) await window.sendResults(payload, attachment);
       setSendStatus("ok");
     } catch (e) {
       console.warn("Send failed", e);
@@ -187,7 +181,7 @@ function App() {
     const url = URL.createObjectURL(pdfData.blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = pdfData.filename || "certificat.pdf";
+    a.download = pdfData.filename || "justificatif-questionnaire.pdf";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -199,7 +193,7 @@ function App() {
       <LogoCorner onLongPress={() => setAdminOpen(true)} />
 
       {stage === "lang" && <LangScreen onPick={pickLang} />}
-      {stage === "identity" && <IdentityScreen t={t} firstName={firstName} lastName={lastName} setFirstName={setFirstName} setLastName={setLastName} onSubmit={submitIdentity} onBack={() => setStage("lang")} lang={lang} />}
+      {stage === "identity" && <IdentityScreen t={t} firstName={firstName} lastName={lastName} setFirstName={setFirstName} setLastName={setLastName} privacyAccepted={privacyAccepted} setPrivacyAccepted={setPrivacyAccepted} onSubmit={submitIdentity} onBack={() => setStage("lang")} lang={lang} />}
       {stage === "intro" && <IntroScreen t={t} firstName={firstName} onNext={() => { setSelection([]); setStage("example"); }} />}
       {stage === "example" && (
         <QuestionScreen t={t} lang={lang} q={EXAMPLE_Q} idx={0} total={0} selection={selection} toggleOpt={toggleOpt} onValidate={askValidate} isExample />
@@ -253,7 +247,7 @@ function LangScreen({ onPick }) {
   const I18N = window.I18N;
   return (
     <div className="screen">
-      <BrandHeader title="Test de Sécurité" sub="Choisis ta langue · Escolhe a tua língua · اختر لغتك" />
+      <BrandHeader title="Questionnaire de prévention BTP" sub="Choisis ta langue · Escolhe a tua língua · اختر لغتك" />
       <div className="card lang-card">
         <div className="lang-list">
           {Object.values(I18N).map(l => (
@@ -269,9 +263,9 @@ function LangScreen({ onPick }) {
   );
 }
 
-function IdentityScreen({ t, firstName, lastName, setFirstName, setLastName, onSubmit, onBack, lang }) {
+function IdentityScreen({ t, firstName, lastName, setFirstName, setLastName, privacyAccepted, setPrivacyAccepted, onSubmit, onBack, lang }) {
   const I18N = window.I18N;
-  const canGo = firstName.trim() && lastName.trim();
+  const canGo = firstName.trim() && lastName.trim() && privacyAccepted;
   return (
     <div className="screen">
       <BrandHeader title={t.appTitle} sub={t.appSub} />
@@ -279,13 +273,21 @@ function IdentityScreen({ t, firstName, lastName, setFirstName, setLastName, onS
         <button className="lang-pill" onClick={onBack}>← {t.backLang} : {I18N[lang].flag} {I18N[lang].name}</button>
         <h2 className="h2">{t.identity}</h2>
         <div className="field">
-          <label className="label">{t.firstName}</label>
-          <input className="input" type="text" value={firstName} onChange={e => setFirstName(e.target.value)} placeholder={t.firstNamePh} autoComplete="off" />
+          <label className="label" htmlFor="first-name">{t.firstName}</label>
+          <input className="input" id="first-name" type="text" value={firstName} onChange={e => setFirstName(e.target.value)} placeholder={t.firstNamePh} autoComplete="given-name" />
         </div>
         <div className="field">
-          <label className="label">{t.lastName}</label>
-          <input className="input" type="text" value={lastName} onChange={e => setLastName(e.target.value)} placeholder={t.lastNamePh} autoComplete="off" />
+          <label className="label" htmlFor="last-name">{t.lastName}</label>
+          <input className="input" id="last-name" type="text" value={lastName} onChange={e => setLastName(e.target.value)} placeholder={t.lastNamePh} autoComplete="family-name" />
         </div>
+        <details className="privacy-notice">
+          <summary>{t.privacySummary}</summary>
+          <p>{t.privacyText}</p>
+        </details>
+        <label className="privacy-check">
+          <input type="checkbox" checked={privacyAccepted} onChange={e => setPrivacyAccepted(e.target.checked)} />
+          <span>{t.privacyAcknowledge}</span>
+        </label>
         <button className="btn btn-primary" disabled={!canGo} onClick={onSubmit}>
           {t.continue} <ArrowIcon />
         </button>
@@ -524,9 +526,9 @@ function SignatureScreen({ t, firstName, lastName, onSubmit, sendStatus }) {
 }
 
 function ResultScreen({ t, results, firstName, lastName, startTime, endTime, sendStatus, onDetail, onPrint }) {
-  const { score } = results;
+  const { score, validated, eliminatoryFailures } = results;
   const total = (window.QUESTIONS && window.QUESTIONS.length) || 25;
-  const ok = score >= THRESHOLD;
+  const ok = validated;
   const pct = Math.round((score / total) * 100);
   const wrong = total - score;
   return (
@@ -552,12 +554,15 @@ function ResultScreen({ t, results, firstName, lastName, startTime, endTime, sen
 
       <div className="card">
         <p className="result-msg">{ok ? t.validatedMsg : t.refusedMsg}</p>
+        {!ok && eliminatoryFailures.length > 0 && (
+          <p className="eliminatory-msg">{t.eliminatoryMsg}</p>
+        )}
         <div className="candidate-info">
           <small>{t.candidate}</small>
           <strong>{lastName.toUpperCase()} {firstName}</strong>
           <div className="candidate-date">{fmtDate(endTime || startTime)}</div>
         </div>
-        <div className={`send-status send-${sendStatus}`}>
+        <div className={`send-status send-${sendStatus}`} aria-live="polite">
           {sendStatus === "ok" && <>✓ {t.sentOk}</>}
           {sendStatus === "err" && <>⚠ {t.sentErr}</>}
           {sendStatus === "sending" && <>⏳ {t.sending}</>}
@@ -708,4 +713,4 @@ function AdminModal({ t, onClose, onNewTest }) {
   );
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+export default App;

@@ -1,7 +1,21 @@
 {
+  "name": "code-securite-btp",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js"
+  },
   "dependencies": {
-    "canvas": "^3.2.3",
     "jspdf": "^4.2.1",
-    "pdf-to-png-converter": "^3.18.0"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.4.1",
+    "vite": "^6.1.0"
   }
 }

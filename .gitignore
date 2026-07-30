@@ -4,9 +4,19 @@ uploads/
 *.docx
 Thumbs.db
 .DS_Store
+preview-server*.log
 
 # Dependencies
 node_modules/
+dist/
+tmp/
+
+# Configuration locale et secrets
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.env.example
 
 # Archives
 *.zip
@@ -19,3 +29,5 @@ certificat-vwevwv-wfqwfve.pdf
 
 # Staging local pour anciens uploads manuels
 _upload_github/
+
+.vercel
