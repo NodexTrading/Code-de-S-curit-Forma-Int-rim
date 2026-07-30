@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { evaluerQuestionnaire, SEUIL_REUSSITE } from "./scoring.js";
 
 const EXAMPLE_Q = {
-  id: "example", type: "single", category: "EXEMPLE", icon: "school",
+  id: "example", type: "single", category: "EXEMPLE", icon: "school", image: "questions/exemple.webp",
   fr: { question: "Sur le chantier, qui est responsable de ta sécurité ?",
     options: ["Seulement le chef", "Seulement toi", "Toi ET toute l'équipe", "Personne"] },
   pt: { question: "No estaleiro, quem é responsável pela tua segurança?",
@@ -246,8 +246,18 @@ const LANG_CODES = { fr: "FR", pt: "PT", ar: "DZ" };
 function LangScreen({ onPick }) {
   const I18N = window.I18N;
   return (
-    <div className="screen">
-      <BrandHeader title="Questionnaire de prévention BTP" sub="Choisis ta langue · Escolhe a tua língua · اختر لغتك" />
+    <div className="screen screen-lang">
+      <div className="lang-brand-panel">
+        <BrandHeader title="Questionnaire de prévention BTP" sub="Choisis ta langue · Escolhe a tua língua · اختر لغتك" />
+        <div className="lang-preview" aria-hidden="true">
+          <img src="questions/exemple.webp" alt="" />
+          <div className="lang-preview-shade" />
+          <div className="lang-preview-meta">
+            <span>Prévention BTP</span>
+            <strong>25 Q · FR / PT / العربية</strong>
+          </div>
+        </div>
+      </div>
       <div className="card lang-card">
         <div className="lang-list">
           {Object.values(I18N).map(l => (
@@ -267,7 +277,7 @@ function IdentityScreen({ t, firstName, lastName, setFirstName, setLastName, pri
   const I18N = window.I18N;
   const canGo = firstName.trim() && lastName.trim() && privacyAccepted;
   return (
-    <div className="screen">
+    <div className="screen screen-form">
       <BrandHeader title={t.appTitle} sub={t.appSub} />
       <div className="card">
         <button className="lang-pill" onClick={onBack}>← {t.backLang} : {I18N[lang].flag} {I18N[lang].name}</button>
@@ -298,7 +308,7 @@ function IdentityScreen({ t, firstName, lastName, setFirstName, setLastName, pri
 
 function IntroScreen({ t, firstName, onNext }) {
   return (
-    <div className="screen">
+    <div className="screen screen-intro">
       <BrandHeader title={t.introTitle} sub={`${firstName} · ${t.appSub}`} />
       <div className="card">
         <ul className="intro-list">
@@ -321,7 +331,8 @@ function QuestionScreen({ t, lang, q, idx, total, selection, toggleOpt, onValida
   const isMulti = q.type === "multi";
   const can = selection.length > 0;
   const qText = q[lang].question;
-  const picto = q.picto || null;
+  const imageQuestion = q.image || null;
+  const picto = imageQuestion ? null : (q.picto || null);
   const photo = (window.PHOTOS && window.PHOTOS[q.icon]) || null;
   const illusHtml = (window.ILLUS && window.ILLUS[q.icon]) || window.ILLUS.warning;
 
@@ -332,7 +343,7 @@ function QuestionScreen({ t, lang, q, idx, total, selection, toggleOpt, onValida
   const pct = total > 0 ? Math.round((idx / total) * 100) : 0;
 
   return (
-    <div className="screen" key={q.id}>
+    <div className="screen screen-question" key={q.id}>
       {!isExample && (
         <div className="progress">
           <div className="progress-top">
@@ -354,9 +365,12 @@ function QuestionScreen({ t, lang, q, idx, total, selection, toggleOpt, onValida
         </div>
       )}
 
-      <div className="card">
-        <div className={"q-photo" + (picto ? " q-photo-picto" : "")}>
-          {picto ? (
+      <div className="card question-card">
+        <div className={"q-photo" + (picto ? " q-photo-picto" : imageQuestion ? " q-photo-scene" : "")}>
+          {imageQuestion ? (
+            <img src={imageQuestion} alt="" aria-hidden="true" loading="eager" className="q-scene-img"
+              onError={(e) => { e.target.style.display="none"; e.target.parentNode.classList.add("q-photo-fallback"); e.target.parentNode.insertAdjacentHTML("beforeend", illusHtml); }} />
+          ) : picto ? (
             <img src={picto} alt={q.category} loading="eager" className="q-picto-img"
               onError={(e) => { e.target.style.display="none"; e.target.parentNode.classList.add("q-photo-fallback"); e.target.parentNode.insertAdjacentHTML("beforeend", illusHtml); }} />
           ) : photo ? (
@@ -374,38 +388,40 @@ function QuestionScreen({ t, lang, q, idx, total, selection, toggleOpt, onValida
           </button>
         </div>
 
-        <h2 className="q-text">{qText}</h2>
+        <div className="q-content">
+          <h2 className="q-text">{qText}</h2>
 
-        {isMulti ? (
-          <div className="q-hint multi">
-            <span>☑</span><span>{t.multiLabel}</span>
+          {isMulti ? (
+            <div className="q-hint multi">
+              <span>☑</span><span>{t.multiLabel}</span>
+            </div>
+          ) : (
+            <div className="q-hint">→ {t.singleHint}</div>
+          )}
+
+          {isMulti && selection.length > 0 && (
+            <div className="count-chip">
+              ✓ {t.youChecked} {selection.length} {selection.length > 1 ? t.answers : t.answer}
+            </div>
+          )}
+
+          <div className="q-choices">
+            {q[lang].options.map((opt, i) => {
+              const sel = selection.includes(i);
+              return (
+                <button key={i} className={`q-choice ${sel ? "selected" : ""}`} onClick={() => toggleOpt(i, isMulti)}>
+                  <span className="q-letter">{isMulti ? (sel ? "✓" : String.fromCharCode(65 + i)) : String.fromCharCode(65 + i)}</span>
+                  <span className="q-choice-text">{opt}</span>
+                </button>
+              );
+            })}
           </div>
-        ) : (
-          <div className="q-hint">→ {t.singleHint}</div>
-        )}
 
-        {isMulti && selection.length > 0 && (
-          <div className="count-chip">
-            ✓ {t.youChecked} {selection.length} {selection.length > 1 ? t.answers : t.answer}
-          </div>
-        )}
-
-        <div className="q-choices">
-          {q[lang].options.map((opt, i) => {
-            const sel = selection.includes(i);
-            return (
-              <button key={i} className={`q-choice ${sel ? "selected" : ""}`} onClick={() => toggleOpt(i, isMulti)}>
-                <span className="q-letter">{isMulti ? (sel ? "✓" : String.fromCharCode(65 + i)) : String.fromCharCode(65 + i)}</span>
-                <span className="q-choice-text">{opt}</span>
-              </button>
-            );
-          })}
+          <button className="btn btn-accent" disabled={!can} onClick={onValidate}>
+            {isExample ? t.start : (idx + 1 === total ? t.finalQuestion : t.next)}
+            <ArrowIcon />
+          </button>
         </div>
-
-        <button className="btn btn-accent" disabled={!can} onClick={onValidate}>
-          {isExample ? t.start : (idx + 1 === total ? t.finalQuestion : t.next)}
-          <ArrowIcon />
-        </button>
       </div>
     </div>
   );
@@ -500,7 +516,7 @@ function SignatureScreen({ t, firstName, lastName, onSubmit, sendStatus }) {
   const sending = sendStatus === "sending";
 
   return (
-    <div className="screen">
+    <div className="screen screen-signature">
       <BrandHeader title={t.signTitle} sub={t.signSub} />
       <div className="card">
         <div className="candidate-info" style={{marginBottom: 16}}>
@@ -532,7 +548,7 @@ function ResultScreen({ t, results, firstName, lastName, startTime, endTime, sen
   const pct = Math.round((score / total) * 100);
   const wrong = total - score;
   return (
-    <div className="screen">
+    <div className="screen screen-result">
       <div className="hero-result">
         <div className="label">{t.result}</div>
         <div className="score-big">{score}<span className="denom">/{total}</span></div>
@@ -580,7 +596,7 @@ function ResultScreen({ t, results, firstName, lastName, startTime, endTime, sen
 function DetailScreen({ t, lang, results, firstName, lastName, startTime, signatureData, onBack, onPrint }) {
   const { details, score } = results;
   return (
-    <div className="screen">
+    <div className="screen screen-detail">
       <div className="back-row no-print">
         <button className="back-btn" onClick={onBack}>← {t.hideDetail}</button>
         <span className="back-score">{score}/{(window.QUESTIONS && window.QUESTIONS.length) || 25}</span>

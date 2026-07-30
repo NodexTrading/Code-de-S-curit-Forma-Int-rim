@@ -124,16 +124,36 @@ html[lang="ar"] body { font-family: 'Noto Sans Arabic', 'Instrument Sans', sans-
 
 .app {
   width: 100%;
-  max-width: 480px;
+  max-width: 1200px;
   margin: 0 auto;
   min-height: 100vh;
   display: flex; flex-direction: column;
-  padding: 24px 18px 40px;
+  padding: 18px 14px 36px;
   gap: 20px;
 }
-@media (min-width: 900px) { .app { max-width: 560px; padding: 48px 24px; } }
 
-.screen { animation: fadeUp 0.4s var(--ease-out); }
+.screen {
+  width: 100%;
+  animation: fadeUp 0.4s var(--ease-out);
+}
+.screen-form,
+.screen-intro,
+.screen-signature,
+.screen-result {
+  width: min(100%, 680px);
+  margin-inline: auto;
+}
+.screen-detail {
+  width: min(100%, 960px);
+  margin-inline: auto;
+}
+.screen-question {
+  width: min(100%, 1120px);
+  margin-inline: auto;
+}
+@media (min-width: 900px) {
+  .app { padding: 32px 32px 48px; }
+}
 @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pop {
   0% { transform: scale(0.92); opacity: 0; }
@@ -151,7 +171,7 @@ html[lang="ar"] body { font-family: 'Noto Sans Arabic', 'Instrument Sans', sans-
 /* ────────── BRAND HERO ────────── */
 .brand-hero { text-align: center; padding: 8px 0 20px; }
 .brand-mark {
-  width: 80px; height: 80px;
+  width: 76px; height: 76px;
   border-radius: 18px;
   background: #000;
   margin: 0 auto 14px;
@@ -179,12 +199,19 @@ html[lang="ar"] body { font-family: 'Noto Sans Arabic', 'Instrument Sans', sans-
 .brand-name .o, .brand-name .orange, .brand-name .b-interim { color: var(--forma-orange); }
 .app-title {
   font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: 28px; font-weight: 700;
+  font-size: clamp(26px, 7vw, 30px); font-weight: 700;
   line-height: 1.05; letter-spacing: -0.025em;
   color: var(--ink); margin: 0 0 8px;
 }
 .app-title em { font-style: italic; color: var(--forma-blue); font-weight: 600; }
 .app-lede { font-size: 13px; color: var(--ink-3); margin: 0; }
+
+@media (min-width: 900px) {
+  .brand-mark { width: 92px; height: 92px; border-radius: 22px; padding: 16px; }
+  .brand-name { font-size: 24px; }
+  .app-title { font-size: 36px; }
+  .app-lede { font-size: 14px; }
+}
 
 /* ────────── CARD (glass morphism) ────────── */
 .card {
@@ -200,7 +227,7 @@ html[lang="ar"] body { font-family: 'Noto Sans Arabic', 'Instrument Sans', sans-
     0 4px 12px rgba(10,10,10,0.04),
     inset 0 1px 0 rgba(255,255,255,0.9);
 }
-@media (min-width: 900px) { .card { padding: 32px 28px; } }
+@media (min-width: 900px) { .card { padding: 30px 28px; } }
 
 /* ────────── TITLES ────────── */
 .h1 {
@@ -383,6 +410,57 @@ html[lang="ar"] body { font-family: 'Noto Sans Arabic', 'Instrument Sans', sans-
 }
 
 /* ────────── LANG PICKER ────────── */
+.screen-lang {
+  width: min(100%, 1040px);
+  margin-inline: auto;
+}
+.lang-brand-panel { min-width: 0; margin-bottom: 18px; }
+.lang-preview {
+  position: relative;
+  height: 150px;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+  isolation: isolate;
+}
+.lang-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+}
+.lang-preview-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 28%, rgba(5, 18, 28, 0.78) 100%),
+    linear-gradient(90deg, rgba(41, 135, 192, 0.12), rgba(243, 150, 39, 0.12));
+}
+.lang-preview-meta {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 16px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  color: white;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.35);
+}
+.lang-preview-meta span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.lang-preview-meta strong {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .lang-list { display: flex; flex-direction: column; gap: 10px; }
 .lang-row {
   display: flex; align-items: center; gap: 14px;
@@ -415,23 +493,82 @@ html[lang="ar"] body { font-family: 'Noto Sans Arabic', 'Instrument Sans', sans-
 }
 .lang-arrow { color: var(--forma-blue); font-size: 18px; }
 
+@media (min-width: 900px) {
+  .screen-lang {
+    min-height: calc(100svh - 80px);
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(380px, 0.92fr);
+    align-items: center;
+    gap: clamp(30px, 5vw, 62px);
+  }
+  .lang-brand-panel {
+    margin-bottom: 0;
+    padding: 30px;
+    border: 1px solid rgba(255,255,255,0.88);
+    border-radius: var(--r-2xl);
+    background: rgba(255,255,255,0.48);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+  .screen-lang .brand-hero { padding: 0 12px 26px; }
+  .screen-lang .app-title { font-size: clamp(38px, 3.5vw, 48px); }
+  .screen-lang .app-lede { max-width: 430px; margin-inline: auto; }
+  .lang-preview { height: clamp(230px, 28vh, 310px); border-radius: var(--r-xl); }
+  .lang-card { padding: 14px; border-radius: var(--r-xl); }
+  .lang-list { gap: 12px; }
+  .lang-row {
+    min-height: 76px;
+    padding: 14px 18px;
+    border-radius: 16px;
+  }
+  .lang-code { width: 50px; height: 50px; border-radius: 13px; font-size: 15px; }
+  .lang-name { font-size: 18px; }
+}
+
+@media (max-width: 520px) {
+  .app { padding-inline: 12px; }
+  .brand-hero { padding-bottom: 16px; }
+  .lang-preview { height: 138px; }
+  .lang-preview-meta { left: 14px; right: 14px; bottom: 12px; }
+  .lang-preview-meta span { font-size: 10px; }
+  .lang-preview-meta strong { font-size: 10px; }
+  .question-card { padding: 14px; border-radius: 18px; }
+  .question-card .q-photo { margin-bottom: 16px; border-radius: 16px; }
+  .screen-question .q-text { font-size: 20px; }
+  .screen-question .q-choice { min-height: 56px; }
+}
+
+@media (min-width: 900px) {
+  .screen-form,
+  .screen-intro,
+  .screen-signature,
+  .screen-result {
+    min-height: calc(100svh - 80px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
 /* ────────── QUESTION ────────── */
 .q-photo {
   position: relative;
-  aspect-ratio: 16 / 10;
-  height: 200px;
+  aspect-ratio: 16 / 9;
+  height: auto;
   background: linear-gradient(135deg, #1a6ea3 0%, #3DA5E0 100%);
   border-radius: var(--r-lg);
   overflow: hidden;
   margin-bottom: 18px;
   box-shadow: var(--shadow);
 }
-@media (min-width: 900px) { .q-photo { height: 240px; } }
 .q-photo img {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
   object-fit: cover;
   animation: fadeIn 0.5s ease;
+}
+.q-photo-scene img {
+  object-position: center;
 }
 .q-photo-picto {
   display: grid; place-items: center;
@@ -446,7 +583,45 @@ html[lang="ar"] body { font-family: 'Noto Sans Arabic', 'Instrument Sans', sans-
   object-position: center;
   animation: fadeIn 0.5s ease;
 }
-@media (min-width: 900px) { .q-photo-picto { padding: 22px 28px; } }
+.question-card .q-content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.question-card .q-content > .btn { margin-top: 14px; }
+
+@media (min-width: 900px) {
+  .question-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr);
+    align-items: stretch;
+    gap: clamp(24px, 3vw, 36px);
+    padding: 24px;
+    border-radius: var(--r-xl);
+  }
+  .question-card .q-photo {
+    width: 100%;
+    height: 100%;
+    min-height: 470px;
+    max-height: 610px;
+    margin: 0;
+    aspect-ratio: auto;
+    border-radius: 20px;
+  }
+  .question-card .q-photo-picto { padding: 30px 36px; }
+  .question-card .q-content { justify-content: center; padding: 6px 4px 6px 0; }
+  .question-card .q-content > .btn { margin-top: 18px; }
+  .screen-question .q-text { font-size: clamp(23px, 2vw, 28px); line-height: 1.18; margin-bottom: 18px; }
+  .screen-question .q-hint { font-size: 14px; margin-bottom: 16px; }
+  .screen-question .q-choice {
+    min-height: 58px;
+    padding: 14px 16px;
+    font-size: 15px;
+  }
+  .screen-question .q-choices { gap: 12px; }
+  .screen-question .progress { margin-bottom: 22px; }
+  .screen-question .tuto-banner { margin-bottom: 20px; padding: 14px 18px; }
+}
 .q-num {
   position: absolute;
   top: 14px; left: 14px;

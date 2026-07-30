@@ -1,5 +1,5 @@
 // Banque de 25 questions — Test Sécurité Gros Œuvre (FR / PT / AR)
-// Source : test_securite_pictos.docx — QCM visuel simple
+// Source : test_securite_pictos.docx — QCM visuel enrichi de scènes réalistes
 // Barème : 1 point par question. Seuil : 18/25.
 // Questions éliminatoires conseillées : 1, 5, 9, 19, 25.
 window.QUESTIONS = [
@@ -19,7 +19,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 2, type: "multi", category: "EPI", icon: "helmet", picto: "pictos/image2.png",
+    id: 2, type: "multi", category: "EPI", icon: "helmet", picto: "pictos/image2.png", image: "questions/q02.webp",
     fr: { question: "Quels éléments sont des EPI ?",
       options: ["Casque", "Gants", "Garde-corps", "Chaussures de sécurité"] },
     pt: { question: "Quais elementos são EPI ?",
@@ -34,7 +34,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 3, type: "single", category: "Prévention", icon: "welcome", picto: "pictos/image3.png",
+    id: 3, type: "single", category: "Prévention", icon: "welcome", picto: "pictos/image3.png", image: "questions/q03.webp",
     fr: { question: "Avant de commencer à travailler sur un chantier, je dois :",
       options: ["Commencer tout de suite", "Écouter les consignes de sécurité", "Faire comme les autres"] },
     pt: { question: "Antes de começar a trabalhar numa obra, devo :",
@@ -49,7 +49,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 4, type: "multi", category: "Dangers", icon: "stop", picto: "pictos/image3.png",
+    id: 4, type: "multi", category: "Dangers", icon: "stop", picto: "pictos/image3.png", image: "questions/q04.webp",
     fr: { question: "Quels dangers existe-t-il sur un chantier ?",
       options: ["Chute", "Bruit", "Glissade", "Aucun danger"] },
     pt: { question: "Que perigos existem numa obra ?",
@@ -64,7 +64,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 5, type: "single", category: "Prévention", icon: "user", picto: "pictos/image3.png", eliminating: true,
+    id: 5, type: "single", category: "Prévention", icon: "user", picto: "pictos/image3.png", image: "questions/q05.webp", eliminating: true,
     fr: { question: "Je vois un danger sur le chantier. Que dois-je faire ?",
       options: ["Je ne dis rien", "Je préviens le responsable", "Je continue à travailler"] },
     pt: { question: "Vejo um perigo na obra. O que devo fazer ?",
@@ -79,7 +79,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 6, type: "single", category: "EPI", icon: "helmet", picto: "pictos/image4.png",
+    id: 6, type: "single", category: "EPI", icon: "helmet", picto: "pictos/image4.png", image: "questions/q06.webp",
     fr: { question: "Pourquoi porter des chaussures de sécurité ?",
       options: ["Pour aller plus vite", "Pour protéger les pieds", "Pour le confort"] },
     pt: { question: "Porque usar calçado de segurança ?",
@@ -94,7 +94,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 7, type: "multi", category: "EPI", icon: "helmet", picto: "pictos/image2.png",
+    id: 7, type: "multi", category: "EPI", icon: "helmet", picto: "pictos/image2.png", image: "questions/q07.webp",
     fr: { question: "Quels EPI sont en général obligatoires sur chantier ?",
       options: ["Casque", "Gilet haute visibilité", "Tongs", "Chaussures de sécurité"] },
     pt: { question: "Que EPI são geralmente obrigatórios em obra ?",
@@ -109,7 +109,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 8, type: "single", category: "Chutes de hauteur", icon: "height", picto: "pictos/image5.png",
+    id: 8, type: "single", category: "Chutes de hauteur", icon: "height", picto: "pictos/image5.png", image: "questions/q08.webp",
     fr: { question: "Une chute peut être grave à partir de :",
       options: ["50 cm", "5 mètres", "10 mètres"] },
     pt: { question: "Uma queda pode ser grave a partir de :",
@@ -124,7 +124,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 9, type: "multi", category: "Chutes de hauteur", icon: "harness", picto: "pictos/image5.png", eliminating: true,
+    id: 9, type: "multi", category: "Chutes de hauteur", icon: "harness", picto: "pictos/image5.png", image: "questions/q09.webp", eliminating: true,
     fr: { question: "Comment éviter une chute de hauteur ?",
       options: ["Installer un garde-corps", "Laisser le chantier en désordre", "Utiliser un harnais si nécessaire", "Ranger les outils"] },
     pt: { question: "Como evitar uma queda em altura ?",
@@ -139,7 +139,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 10, type: "single", category: "Échafaudages", icon: "scaffold", picto: "pictos/image6.png",
+    id: 10, type: "single", category: "Échafaudages", icon: "scaffold", picto: "pictos/image6.png", image: "questions/q10.webp",
     fr: { question: "Un échafaudage doit être :",
       options: ["Stable et vérifié", "Utilisé même abîmé", "Monté sans contrôle"] },
     pt: { question: "Um andaime deve ser :",
@@ -154,7 +154,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 11, type: "single", category: "EPI", icon: "helmet", picto: "pictos/image7.png",
+    id: 11, type: "single", category: "EPI", icon: "helmet", picto: "pictos/image7.png", image: "questions/q11.webp",
     fr: { question: "Le gilet haute visibilité sert à :",
       options: ["Être vu par les autres", "Se protéger du froid", "Décorer"] },
     pt: { question: "O colete de alta visibilidade serve para :",
@@ -169,7 +169,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 12, type: "multi", category: "Machines", icon: "grinder", picto: "pictos/image8.png",
+    id: 12, type: "multi", category: "Machines", icon: "grinder", picto: "pictos/image8.png", image: "questions/q12.webp",
     fr: { question: "Quels sont les risques liés aux machines ?",
       options: ["Coupure", "Écrasement", "Coincement", "Aucun risque"] },
     pt: { question: "Quais são os riscos ligados às máquinas ?",
@@ -184,7 +184,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 13, type: "single", category: "Outils", icon: "grinder", picto: "pictos/image8.png",
+    id: 13, type: "single", category: "Outils", icon: "grinder", picto: "pictos/image8.png", image: "questions/q13.webp",
     fr: { question: "Avant d'utiliser un outil, je dois :",
       options: ["Vérifier son état", "L'utiliser directement", "Le lancer"] },
     pt: { question: "Antes de usar uma ferramenta, devo :",
@@ -199,7 +199,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 14, type: "multi", category: "Urgence", icon: "medical", picto: "pictos/image3.png",
+    id: 14, type: "multi", category: "Urgence", icon: "medical", picto: "pictos/image3.png", image: "questions/q14.webp",
     fr: { question: "En cas d'accident sur le chantier :",
       options: ["Je préviens", "J'aide si je suis formé", "Je pars", "Je sécurise la zone"] },
     pt: { question: "Em caso de acidente na obra :",
@@ -214,7 +214,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 15, type: "single", category: "Rangement", icon: "broom", picto: "pictos/image3.png",
+    id: 15, type: "single", category: "Rangement", icon: "broom", picto: "pictos/image3.png", image: "questions/q15.webp",
     fr: { question: "Un sol encombré peut provoquer :",
       options: ["Une chute", "Rien", "Plus de sécurité"] },
     pt: { question: "Um piso desarrumado pode provocar :",
@@ -229,7 +229,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 16, type: "multi", category: "Protection collective", icon: "scaffold", picto: "pictos/image9.png",
+    id: 16, type: "multi", category: "Protection collective", icon: "scaffold", picto: "pictos/image9.png", image: "questions/q16.webp",
     fr: { question: "Les protections collectives sont :",
       options: ["Garde-corps", "Filets", "Casque", "Barrières"] },
     pt: { question: "As proteções coletivas são :",
@@ -244,7 +244,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 17, type: "single", category: "Bruit", icon: "noise", picto: "pictos/image10.png",
+    id: 17, type: "single", category: "Bruit", icon: "noise", picto: "pictos/image10.png", image: "questions/q17.webp",
     fr: { question: "Le bruit sur chantier peut :",
       options: ["Abîmer l'audition", "Aider à travailler", "Ne rien faire"] },
     pt: { question: "O ruído na obra pode :",
@@ -259,7 +259,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 18, type: "multi", category: "Bruit", icon: "noise", picto: "pictos/image10.png",
+    id: 18, type: "multi", category: "Bruit", icon: "noise", picto: "pictos/image10.png", image: "questions/q18.webp",
     fr: { question: "Quels équipements protègent du bruit ?",
       options: ["Bouchons d'oreilles", "Casque antibruit", "Casque de chantier", "Lunettes"] },
     pt: { question: "Que equipamentos protegem do ruído ?",
@@ -274,7 +274,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 19, type: "single", category: "EPI", icon: "helmet", picto: "pictos/image2.png", eliminating: true,
+    id: 19, type: "single", category: "EPI", icon: "helmet", picto: "pictos/image2.png", image: "questions/q19.webp", eliminating: true,
     fr: { question: "Ne pas porter ses EPI peut provoquer :",
       options: ["Un accident", "Rien", "Une prime"] },
     pt: { question: "Não usar os EPI pode provocar :",
@@ -289,7 +289,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 20, type: "multi", category: "Manutention", icon: "lift", picto: "pictos/image11.png",
+    id: 20, type: "multi", category: "Manutention", icon: "lift", picto: "pictos/image11.png", image: "questions/q20.webp",
     fr: { question: "Avant de porter une charge lourde :",
       options: ["Je vérifie le poids", "Je plie les jambes", "Je porte seul même si c'est trop lourd", "Je demande de l'aide"] },
     pt: { question: "Antes de transportar uma carga pesada :",
@@ -304,7 +304,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 21, type: "single", category: "Signalisation", icon: "stop", picto: "pictos/image9.png",
+    id: 21, type: "single", category: "Signalisation", icon: "stop", picto: "pictos/image9.png", image: "questions/q21.webp",
     fr: { question: "Une zone avec rubalise ou barrière signifie :",
       options: ["Zone dangereuse ou interdite", "Zone de repos", "Zone sans danger"] },
     pt: { question: "Uma zona com fita ou barreira significa :",
@@ -319,7 +319,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 22, type: "multi", category: "Comportement", icon: "school", picto: "pictos/image3.png",
+    id: 22, type: "multi", category: "Comportement", icon: "school", picto: "pictos/image3.png", image: "questions/q22.webp",
     fr: { question: "Quels sont les bons comportements sur chantier ?",
       options: ["Respecter les consignes", "Être attentif", "Courir", "Ranger son poste"] },
     pt: { question: "Quais são os bons comportamentos na obra ?",
@@ -334,7 +334,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 23, type: "single", category: "Chutes de hauteur", icon: "harness", picto: "pictos/image12.png",
+    id: 23, type: "single", category: "Chutes de hauteur", icon: "harness", picto: "pictos/image12.png", image: "questions/q23.webp",
     fr: { question: "Le harnais sert à :",
       options: ["Éviter une chute", "Porter des outils", "Se reposer"] },
     pt: { question: "O arnês serve para :",
@@ -349,7 +349,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 24, type: "multi", category: "Outils", icon: "grinder", picto: "pictos/image8.png",
+    id: 24, type: "multi", category: "Outils", icon: "grinder", picto: "pictos/image8.png", image: "questions/q24.webp",
     fr: { question: "Un outil cassé ou dangereux :",
       options: ["Je le signale", "Je continue à l'utiliser", "Je le mets de côté", "Je le répare seul sans autorisation"] },
     pt: { question: "Uma ferramenta partida ou perigosa :",
@@ -364,7 +364,7 @@ window.QUESTIONS = [
     }
   },
   {
-    id: 25, type: "single", category: "Culture sécurité", icon: "welcome", picto: "pictos/image3.png", eliminating: true,
+    id: 25, type: "single", category: "Culture sécurité", icon: "welcome", picto: "pictos/image3.png", image: "questions/q25.webp", eliminating: true,
     fr: { question: "La sécurité sur chantier, c'est :",
       options: ["L'affaire de tous", "L'affaire du chef uniquement", "Inutile"] },
     pt: { question: "A segurança na obra é :",

@@ -6,6 +6,8 @@ Application mobile Forma Intérim destinée à évaluer les connaissances de pr�
 
 - français, portugais et arabe avec affichage RTL ;
 - 25 questions, dont 5 questions de sécurité critiques ;
+- scènes réalistes contextualisées pour les questions, optimisées en WebP ;
+- interface responsive adaptée aux mobiles, tablettes et ordinateurs ;
 - réussite à partir de 18/25, sans erreur sur une question critique ;
 - signature du candidat ;
 - génération d'un justificatif PDF interne ;
