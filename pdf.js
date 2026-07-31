@@ -91,25 +91,34 @@ window.buildResultPdf = async function(payload) {
   doc.setTextColor(...INK);
   doc.text(fullName, pageW / 2, 96, { align: "center" });
 
+  const jobLabel = payload.job?.labelFr || payload.job?.label || "Non renseigné";
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.setTextColor(...BLUE_DARK);
+  doc.text(`POSTE : ${jobLabel.toUpperCase()}`, pageW / 2, 105, { align: "center" });
+
   // ========= OBJET DU JUSTIFICATIF =========
   doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
   doc.setTextColor(...INK);
   const ligne1 = "Ce document constate l'achèvement du questionnaire interne de prévention";
   const ligne2 = "Gros Œuvre — Bâtiment proposé par Forma 83 Interim.";
-  doc.text(ligne1, pageW / 2, 111, { align: "center" });
-  doc.text(ligne2, pageW / 2, 117, { align: "center" });
+  doc.text(ligne1, pageW / 2, 116, { align: "center" });
+  doc.text(ligne2, pageW / 2, 122, { align: "center" });
 
   // ========= CARTE SCORE =========
   const valide = !!payload.validated;
   const score = payload.score;
   const total = payload.total;
+  const jobScore = payload.jobScore ?? 0;
+  const jobTotal = payload.jobTotal ?? 0;
+  const jobThreshold = payload.jobThreshold ?? 0;
   const pct = Math.round((score / total) * 100);
 
   const cardX = 55;
-  const cardY = 132;
+  const cardY = 134;
   const cardW = 100;
-  const cardH = 58;
+  const cardH = 64;
 
   // Fond carte
   doc.setFillColor(...BG_SOFT);
@@ -136,11 +145,22 @@ window.buildResultPdf = async function(payload) {
   doc.setTextColor(...MUTED);
   doc.text(`${pct} %`, pageW / 2, cardY + 37, { align: "center" });
 
+  // Sous-score métier, obligatoire en plus du seuil global
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8.5);
+  doc.setTextColor(...BLUE_DARK);
+  doc.text(
+    `SCORE MÉTIER : ${jobScore} / ${jobTotal}  ·  MINIMUM ${jobThreshold} / ${jobTotal}`,
+    pageW / 2,
+    cardY + 44,
+    { align: "center" }
+  );
+
   // Badge validation (pilule arrondie)
   const badgeW = 48;
   const badgeH = 10;
   const badgeX = pageW / 2 - badgeW / 2;
-  const badgeY = cardY + cardH - 15;
+  const badgeY = cardY + cardH - 13;
   doc.setFillColor(...(valide ? GREEN : RED));
   doc.roundedRect(badgeX, badgeY, badgeW, badgeH, 5, 5, "F");
   doc.setFont("helvetica", "bold");
