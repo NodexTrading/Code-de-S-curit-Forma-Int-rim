@@ -40,12 +40,14 @@ window.sendResults = async function(payload, attachment) {
 
   const c = payload.candidate || {};
   const fullName = `${(c.lastName || "").toUpperCase()} ${c.firstName || ""}`.trim();
+  const jobLabel = payload.job?.labelFr || payload.job?.label || "Poste non renseigné";
   const scoreStr = `${payload.score}/${payload.total}`;
+  const jobScoreStr = `${payload.jobScore ?? 0}/${payload.jobTotal ?? 0}`;
   const status = payload.validated ? "VALIDÉ ✓" : "NON VALIDÉ ✕";
 
   const fd = new FormData();
   fd.append("to", to);
-  fd.append("subject", `Questionnaire prévention BTP — ${fullName} — ${scoreStr} — ${status}`);
+  fd.append("subject", `Questionnaire prévention BTP — ${fullName} — ${jobLabel} — ${scoreStr} — métier ${jobScoreStr} — ${status}`);
   fd.append("message", "Justificatif de résultat en pièce jointe.");
   if (attachment && attachment.blob) {
     fd.append("pdf", attachment.blob, attachment.filename || "justificatif-questionnaire.pdf");

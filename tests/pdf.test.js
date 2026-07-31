@@ -7,8 +7,13 @@ await import("../pdf.js");
 test("génère un justificatif PDF A4 exploitable", async () => {
   const resultat = await window.buildResultPdf({
     candidate: { firstName: "Élodie", lastName: "DUPONT" },
-    score: 25,
-    total: 25,
+    job: { id: "macon", label: "Maçon", labelFr: "Maçon" },
+    score: 30,
+    total: 30,
+    jobScore: 5,
+    jobTotal: 5,
+    jobThreshold: 3,
+    jobValidated: true,
     validated: true,
     endedAt: "2026-07-30T12:07:42.000Z",
     durationSec: 462,

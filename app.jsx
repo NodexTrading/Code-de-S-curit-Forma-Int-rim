@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { evaluerQuestionnaire, SEUIL_REUSSITE } from "./scoring.js";
+import { calculerSeuilMetier, calculerSeuilReussite, evaluerQuestionnaire } from "./scoring.js";
 
 const EXAMPLE_Q = {
   id: "example", type: "single", category: "EXEMPLE", icon: "school", image: "questions/exemple.webp",
@@ -48,6 +48,7 @@ function App() {
   const I18N = window.I18N;
   const [stage, setStage] = useState("lang");
   const [lang, setLang] = useState("fr");
+  const [metierId, setMetierId] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
@@ -70,9 +71,26 @@ function App() {
   useEffect(() => stopSpeak, []);
 
   const t = I18N[lang];
-  const questions = window.QUESTIONS;
+  const metiers = window.METIERS || [];
+  const metier = metiers.find(({ id }) => id === metierId) || null;
+  const questions = [
+    ...(window.QUESTIONS || []),
+    ...((window.QUESTIONS_METIERS && window.QUESTIONS_METIERS[metierId]) || []),
+  ];
+  const seuilReussite = calculerSeuilReussite(questions.length);
+  const totalQuestionsMetier = questions.filter(({ specialisee }) => specialisee).length;
+  const seuilMetier = calculerSeuilMetier(totalQuestionsMetier);
 
-  function pickLang(l) { setLang(l); setStage("identity"); }
+  function pickLang(l) {
+    setLang(l);
+    setMetierId("");
+    setStage("job");
+  }
+
+  function pickMetier(id) {
+    setMetierId(id);
+    setStage("identity");
+  }
 
   function submitIdentity() {
     if (!firstName.trim() || !lastName.trim() || !privacyAccepted) return;
@@ -116,7 +134,7 @@ function App() {
 
   function hardReset() {
     stopSpeak();
-    setStage("lang"); setFirstName(""); setLastName("");
+    setStage("lang"); setMetierId(""); setFirstName(""); setLastName("");
     setPrivacyAccepted(false);
     setCurrentIdx(0); setAnswers({}); setSelection([]);
     setStartTime(null); setEndTime(null);
@@ -127,14 +145,29 @@ function App() {
   async function submitSignature(dataUrl) {
     setSignatureData(dataUrl);
     setSendStatus("sending");
-    const { details, score, validated, eliminatoryFailures } = compute();
+    const {
+      details,
+      score,
+      jobScore,
+      jobTotal,
+      jobThreshold,
+      jobValidated,
+      validated,
+      eliminatoryFailures,
+    } = compute();
     const payload = {
       candidate: { firstName, lastName },
+      job: metier ? {
+        id: metier.id,
+        label: metier.labels[lang] || metier.labels.fr,
+        labelFr: metier.labels.fr,
+      } : null,
       language: lang,
       startedAt: startTime?.toISOString(),
       endedAt: endTime?.toISOString() || new Date().toISOString(),
       durationSec: startTime ? Math.round(((endTime||new Date()) - startTime)/1000) : null,
-      score, total: questions.length, threshold: SEUIL_REUSSITE,
+      score, total: questions.length, threshold: seuilReussite,
+      jobScore, jobTotal, jobThreshold, jobValidated,
       validated,
       eliminatoryFailures,
       signature: dataUrl,
@@ -193,8 +226,9 @@ function App() {
       <LogoCorner onLongPress={() => setAdminOpen(true)} />
 
       {stage === "lang" && <LangScreen onPick={pickLang} />}
-      {stage === "identity" && <IdentityScreen t={t} firstName={firstName} lastName={lastName} setFirstName={setFirstName} setLastName={setLastName} privacyAccepted={privacyAccepted} setPrivacyAccepted={setPrivacyAccepted} onSubmit={submitIdentity} onBack={() => setStage("lang")} lang={lang} />}
-      {stage === "intro" && <IntroScreen t={t} firstName={firstName} onNext={() => { setSelection([]); setStage("example"); }} />}
+      {stage === "job" && <JobScreen t={t} lang={lang} metiers={metiers} onPick={pickMetier} onBack={() => setStage("lang")} />}
+      {stage === "identity" && <IdentityScreen t={t} firstName={firstName} lastName={lastName} setFirstName={setFirstName} setLastName={setLastName} privacyAccepted={privacyAccepted} setPrivacyAccepted={setPrivacyAccepted} onSubmit={submitIdentity} onBack={() => setStage("job")} metier={metier} lang={lang} />}
+      {stage === "intro" && <IntroScreen t={t} firstName={firstName} metier={metier} total={questions.length} threshold={seuilReussite} jobTotal={totalQuestionsMetier} jobThreshold={seuilMetier} onNext={() => { setSelection([]); setStage("example"); }} />}
       {stage === "example" && (
         <QuestionScreen t={t} lang={lang} q={EXAMPLE_Q} idx={0} total={0} selection={selection} toggleOpt={toggleOpt} onValidate={askValidate} isExample />
       )}
@@ -202,13 +236,13 @@ function App() {
         <QuestionScreen t={t} lang={lang} q={questions[currentIdx]} idx={currentIdx} total={questions.length} selection={selection} toggleOpt={toggleOpt} onValidate={askValidate} />
       )}
       {stage === "signature" && (
-        <SignatureScreen t={t} firstName={firstName} lastName={lastName} onSubmit={submitSignature} sendStatus={sendStatus} />
+        <SignatureScreen t={t} firstName={firstName} lastName={lastName} metier={metier} lang={lang} onSubmit={submitSignature} sendStatus={sendStatus} />
       )}
       {stage === "result" && (
-        <ResultScreen t={t} results={compute()} firstName={firstName} lastName={lastName} startTime={startTime} endTime={endTime} sendStatus={sendStatus} onDetail={() => setStage("detail")} onPrint={downloadPdf} />
+        <ResultScreen t={t} lang={lang} metier={metier} results={compute()} firstName={firstName} lastName={lastName} startTime={startTime} endTime={endTime} sendStatus={sendStatus} onDetail={() => setStage("detail")} onPrint={downloadPdf} />
       )}
       {stage === "detail" && (
-        <DetailScreen t={t} lang={lang} results={compute()} firstName={firstName} lastName={lastName} startTime={startTime} signatureData={signatureData} onBack={() => setStage("result")} onPrint={downloadPdf} />
+        <DetailScreen t={t} lang={lang} metier={metier} results={compute()} firstName={firstName} lastName={lastName} startTime={startTime} signatureData={signatureData} onBack={() => setStage("result")} onPrint={downloadPdf} />
       )}
       {showConfirm && <ConfirmModal t={t} onCancel={() => setShowConfirm(false)} onConfirm={confirmValidate} />}
       {adminOpen && <AdminModal t={t} onClose={() => setAdminOpen(false)} onNewTest={() => { setAdminOpen(false); hardReset(); }} />}
@@ -273,14 +307,37 @@ function LangScreen({ onPick }) {
   );
 }
 
-function IdentityScreen({ t, firstName, lastName, setFirstName, setLastName, privacyAccepted, setPrivacyAccepted, onSubmit, onBack, lang }) {
-  const I18N = window.I18N;
+function JobScreen({ t, lang, metiers, onPick, onBack }) {
+  return (
+    <div className="screen screen-job">
+      <BrandHeader title={t.chooseJob} sub={t.chooseJobSub} />
+      <div className="card job-card">
+        <button className="lang-pill" onClick={onBack}>← {t.backLang}</button>
+        <div className="job-grid">
+          {metiers.map((metier) => (
+            <button key={metier.id} className="job-row" onClick={() => onPick(metier.id)}>
+              <span className="job-icon" aria-hidden="true">{metier.icone}</span>
+              <span className="job-copy">
+                <strong>{metier.labels[lang] || metier.labels.fr}</strong>
+                <small>{t.jobExtra}</small>
+              </span>
+              <span className="job-arrow" aria-hidden="true">→</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function IdentityScreen({ t, firstName, lastName, setFirstName, setLastName, privacyAccepted, setPrivacyAccepted, onSubmit, onBack, metier, lang }) {
   const canGo = firstName.trim() && lastName.trim() && privacyAccepted;
+  const metierLabel = metier?.labels[lang] || metier?.labels.fr || "";
   return (
     <div className="screen screen-form">
       <BrandHeader title={t.appTitle} sub={t.appSub} />
       <div className="card">
-        <button className="lang-pill" onClick={onBack}>← {t.backLang} : {I18N[lang].flag} {I18N[lang].name}</button>
+        <button className="lang-pill" onClick={onBack}>← {t.backJob} : {metierLabel}</button>
         <h2 className="h2">{t.identity}</h2>
         <div className="field">
           <label className="label" htmlFor="first-name">{t.firstName}</label>
@@ -306,13 +363,25 @@ function IdentityScreen({ t, firstName, lastName, setFirstName, setLastName, pri
   );
 }
 
-function IntroScreen({ t, firstName, onNext }) {
+function IntroScreen({ t, firstName, metier, total, threshold, jobTotal, jobThreshold, onNext }) {
+  const lignes = t.introLines.map((ligne) => ligne
+    .replace("{total}", String(total))
+    .replace("{threshold}", String(threshold))
+    .replace("{jobTotal}", String(jobTotal))
+    .replace("{jobThreshold}", String(jobThreshold)));
   return (
     <div className="screen screen-intro">
       <BrandHeader title={t.introTitle} sub={`${firstName} · ${t.appSub}`} />
       <div className="card">
+        <div className="selected-job">
+          <span className="selected-job-icon" aria-hidden="true">{metier?.icone}</span>
+          <span>
+            <small>{t.selectedJob}</small>
+            <strong>{metier?.labels[t.code] || metier?.labels.fr}</strong>
+          </span>
+        </div>
         <ul className="intro-list">
-          {t.introLines.map((l, i) => (
+          {lignes.map((l, i) => (
             <li key={i}>
               <span className="intro-list-ic">{i + 1}</span>
               <span>{l}</span>
@@ -389,6 +458,9 @@ function QuestionScreen({ t, lang, q, idx, total, selection, toggleOpt, onValida
         </div>
 
         <div className="q-content">
+          {q.specialisee && (
+            <div className="job-question-badge">＋ {t.jobQuestion}</div>
+          )}
           <h2 className="q-text">{qText}</h2>
 
           {isMulti ? (
@@ -443,7 +515,7 @@ function ConfirmModal({ t, onCancel, onConfirm }) {
   );
 }
 
-function SignatureScreen({ t, firstName, lastName, onSubmit, sendStatus }) {
+function SignatureScreen({ t, firstName, lastName, metier, lang, onSubmit, sendStatus }) {
   const canvasRef = useRef(null);
   const [hasDrawn, setHasDrawn] = useState(false);
   const drawingRef = useRef(false);
@@ -522,6 +594,7 @@ function SignatureScreen({ t, firstName, lastName, onSubmit, sendStatus }) {
         <div className="candidate-info" style={{marginBottom: 16}}>
           <small>{t.candidate}</small>
           <strong>{lastName.toUpperCase()} {firstName}</strong>
+          <div className="candidate-job">{metier?.labels[lang] || metier?.labels.fr}</div>
         </div>
         <div className="sig-wrap">
           <canvas ref={canvasRef} className="sig-canvas"
@@ -541,9 +614,17 @@ function SignatureScreen({ t, firstName, lastName, onSubmit, sendStatus }) {
   );
 }
 
-function ResultScreen({ t, results, firstName, lastName, startTime, endTime, sendStatus, onDetail, onPrint }) {
-  const { score, validated, eliminatoryFailures } = results;
-  const total = (window.QUESTIONS && window.QUESTIONS.length) || 25;
+function ResultScreen({ t, lang, metier, results, firstName, lastName, startTime, endTime, sendStatus, onDetail, onPrint }) {
+  const {
+    score,
+    jobScore,
+    jobTotal,
+    jobThreshold,
+    jobValidated,
+    validated,
+    eliminatoryFailures,
+  } = results;
+  const total = results.details.length;
   const ok = validated;
   const pct = Math.round((score / total) * 100);
   const wrong = total - score;
@@ -566,6 +647,10 @@ function ResultScreen({ t, results, firstName, lastName, startTime, endTime, sen
           <div className="kpi-label">{t.wrong}</div>
           <div className="kpi-value">{wrong}</div>
         </div>
+        <div className="kpi-card kpi-orange kpi-job">
+          <div className="kpi-label">{t.jobScore}</div>
+          <div className="kpi-value">{jobScore}/{jobTotal}</div>
+        </div>
       </div>
 
       <div className="card">
@@ -573,9 +658,18 @@ function ResultScreen({ t, results, firstName, lastName, startTime, endTime, sen
         {!ok && eliminatoryFailures.length > 0 && (
           <p className="eliminatory-msg">{t.eliminatoryMsg}</p>
         )}
+        {!jobValidated && (
+          <p className="eliminatory-msg">
+            {t.jobFailedMsg
+              .replace("{score}", String(jobScore))
+              .replace("{threshold}", String(jobThreshold))
+              .replace("{total}", String(jobTotal))}
+          </p>
+        )}
         <div className="candidate-info">
           <small>{t.candidate}</small>
           <strong>{lastName.toUpperCase()} {firstName}</strong>
+          <div className="candidate-job">{metier?.labels[lang] || metier?.labels.fr}</div>
           <div className="candidate-date">{fmtDate(endTime || startTime)}</div>
         </div>
         <div className={`send-status send-${sendStatus}`} aria-live="polite">
@@ -593,19 +687,22 @@ function ResultScreen({ t, results, firstName, lastName, startTime, endTime, sen
   );
 }
 
-function DetailScreen({ t, lang, results, firstName, lastName, startTime, signatureData, onBack, onPrint }) {
-  const { details, score } = results;
+function DetailScreen({ t, lang, metier, results, firstName, lastName, startTime, signatureData, onBack, onPrint }) {
+  const { details, score, jobScore, jobTotal } = results;
   return (
     <div className="screen screen-detail">
       <div className="back-row no-print">
         <button className="back-btn" onClick={onBack}>← {t.hideDetail}</button>
-        <span className="back-score">{score}/{(window.QUESTIONS && window.QUESTIONS.length) || 25}</span>
+        <span className="back-score">{score}/{details.length}</span>
       </div>
       <div className="card">
         <h2 className="h2">{t.detail}</h2>
         <div className="candidate-info" style={{marginBottom: 16}}>
           <small>{t.candidate} · {t.date}</small>
           <strong>{lastName.toUpperCase()} {firstName}</strong>
+          <div className="candidate-job">
+            {metier?.labels[lang] || metier?.labels.fr} · {t.jobScore} {jobScore}/{jobTotal}
+          </div>
           <div style={{fontSize: 12, color: "var(--text-muted)", marginTop: 2}}>
             {fmtDate(startTime)}
           </div>
@@ -632,9 +729,9 @@ function DetailScreen({ t, lang, results, firstName, lastName, startTime, signat
                     <span className="detail-ans-lbl">{t.correctAnswer}</span>
                     <span className="detail-ans-val">{q.correct.map(x => q[lang].options[x]).join(" · ")}</span>
                   </div>
-                  {q.explanation && (
+                  {(q.explanation?.[lang] || q[lang].explanation) && (
                     <div className="detail-explain">
-                      <strong>{t.why}</strong> {q.explanation[lang]}
+                      <strong>{t.why}</strong> {q.explanation?.[lang] || q[lang].explanation}
                     </div>
                   )}
                 </>
